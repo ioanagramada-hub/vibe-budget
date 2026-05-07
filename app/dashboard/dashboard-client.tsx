@@ -30,13 +30,14 @@ export default function DashboardClient() {
   const router = useRouter();
   const { user, loading: authLoading, supabase } = useAuth();
   const [stats, setStats] = useState<Stats | null>(null);
+  const [userName, setUserName] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch statistici după ce userul e autentificat
   useEffect(() => {
     if (user) {
       fetchStats();
+      fetchUserName();
     }
   }, [user]);
 
@@ -46,10 +47,20 @@ export default function DashboardClient() {
       const res = await fetch("/api/reports/stats");
       const data = await res.json();
       setStats(data);
-    } catch (err) {
+    } catch {
       setError("Nu am putut încărca statisticile");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchUserName = async () => {
+    try {
+      const { data: { user: authUser } } = await supabase.auth.getUser();
+      const name = authUser?.user_metadata?.name || user?.email || "";
+      setUserName(name);
+    } catch {
+      setUserName(user?.email || "");
     }
   };
 
@@ -58,7 +69,6 @@ export default function DashboardClient() {
     router.push("/login");
   };
 
-  // Loading auth
   if (authLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-50 to-orange-50 flex items-center justify-center">
@@ -67,101 +77,101 @@ export default function DashboardClient() {
     );
   }
 
+  const hasNoTransactions =
+    !loading &&
+    stats?.totalBalance === 0 &&
+    stats?.monthIncome === 0 &&
+    stats?.monthExpenses === 0;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-orange-50">
       {/* Header */}
       <div className="bg-white shadow">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-gray-900">💰 Vibe Budget</h1>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-600">
-              Bună, <span className="font-bold">{user?.email}</span>
-            </span>
-            <button
-              onClick={handleLogout}
-              className="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm px-4 py-2 rounded"
-            >
-              Ieși din cont
-            </button>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">
+              Bine ai venit, {userName}!
+            </h1>
+            <p className="text-sm text-gray-500">{user?.email}</p>
           </div>
+          <button
+            onClick={handleLogout}
+            className="bg-red-500 hover:bg-red-600 text-white font-bold px-4 py-2 rounded"
+          >
+            Logout
+          </button>
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-8">
-        {/* Titlu */}
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">
-          Rezumat financiar
-        </h2>
-
-        {/* Carduri statistici */}
         {error && <div className="text-red-500 mb-4">{error}</div>}
 
+        {/* Carduri statistici */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          {/* Total Sold */}
-          <div className="bg-white shadow rounded-lg p-4">
-            <p className="text-sm text-gray-600 mb-1">Total Sold</p>
+          <div className="bg-white shadow rounded-lg p-6">
+            <p className="text-sm text-gray-500 mb-1">Sold Total</p>
             {loading ? (
               <p className="text-gray-400">Se încarcă...</p>
             ) : (
-              <p
-                className={`text-2xl font-bold ${
-                  (stats?.totalBalance ?? 0) >= 0
-                    ? "text-gray-900"
-                    : "text-red-500"
-                }`}
-              >
-                {formatAmount(stats?.totalBalance ?? 0)} RON
+              <p className={`text-3xl font-bold ${(stats?.totalBalance ?? 0) >= 0 ? "text-gray-900" : "text-red-500"}`}>
+                {formatAmount(stats?.totalBalance ?? 0)}{" "}
+                <span className="text-lg font-normal text-gray-500">RON</span>
               </p>
             )}
           </div>
 
-          {/* Venituri luna asta */}
-          <div className="bg-white shadow rounded-lg p-4">
-            <p className="text-sm text-gray-600 mb-1">Venituri luna asta</p>
+          <div className="bg-white shadow rounded-lg p-6">
+            <p className="text-sm text-gray-500 mb-1">Venituri Luna Aceasta</p>
             {loading ? (
               <p className="text-gray-400">Se încarcă...</p>
             ) : (
-              <p className="text-2xl font-bold text-green-600">
-                +{formatAmount(stats?.monthIncome ?? 0)} RON
+              <p className="text-3xl font-bold text-green-600">
+                +{formatAmount(stats?.monthIncome ?? 0)}{" "}
+                <span className="text-lg font-normal text-gray-500">RON</span>
               </p>
             )}
           </div>
 
-          {/* Cheltuieli luna asta */}
-          <div className="bg-white shadow rounded-lg p-4">
-            <p className="text-sm text-gray-600 mb-1">Cheltuieli luna asta</p>
+          <div className="bg-white shadow rounded-lg p-6">
+            <p className="text-sm text-gray-500 mb-1">Cheltuieli Luna Aceasta</p>
             {loading ? (
               <p className="text-gray-400">Se încarcă...</p>
             ) : (
-              <p className="text-2xl font-bold text-red-500">
-                -{formatAmount(stats?.monthExpenses ?? 0)} RON
+              <p className="text-3xl font-bold text-red-500">
+                -{formatAmount(stats?.monthExpenses ?? 0)}{" "}
+                <span className="text-lg font-normal text-gray-500">RON</span>
               </p>
             )}
           </div>
         </div>
 
-        {/* Navigație */}
-        <h2 className="text-xl font-bold text-gray-900 mb-4">Meniu</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {[
-            { label: "Tranzacții", icon: "📋", href: "/dashboard/transactions" },
-            { label: "Bănci", icon: "🏦", href: "/dashboard/banks" },
-            { label: "Categorii", icon: "📁", href: "/dashboard/categories" },
-            { label: "Valute", icon: "💱", href: "/dashboard/currencies" },
-            { label: "Upload", icon: "📤", href: "/dashboard/upload" },
-            { label: "Rapoarte", icon: "📊", href: "/dashboard/reports" },
-          ].map((item) => (
-            <div
-              key={item.label}
-              className="bg-white shadow rounded-lg p-4 text-center opacity-50 cursor-not-allowed"
-              title="În construcție"
-            >
-              <div className="text-3xl mb-2">{item.icon}</div>
-              <p className="text-sm font-bold text-gray-700">{item.label}</p>
-              <p className="text-xs text-gray-400 mt-1">În curând</p>
-            </div>
-          ))}
+        {/* Carduri navigație */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <Link href="/dashboard/banks" className="bg-white shadow rounded-lg p-6 hover:shadow-md transition-shadow">
+            <div className="text-3xl mb-3">🏦</div>
+            <h3 className="font-bold text-gray-900 mb-1">Bănci</h3>
+            <p className="text-sm text-gray-500">Gestionează băncile tale</p>
+          </Link>
+
+          <Link href="/dashboard/categories" className="bg-white shadow rounded-lg p-6 hover:shadow-md transition-shadow">
+            <div className="text-3xl mb-3">📁</div>
+            <h3 className="font-bold text-gray-900 mb-1">Categorii</h3>
+            <p className="text-sm text-gray-500">Categorii venituri și cheltuieli</p>
+          </Link>
+
+          <Link href="/dashboard/currencies" className="bg-white shadow rounded-lg p-6 hover:shadow-md transition-shadow">
+            <div className="text-3xl mb-3">💱</div>
+            <h3 className="font-bold text-gray-900 mb-1">Valute</h3>
+            <p className="text-sm text-gray-500">Administrează valutele</p>
+          </Link>
         </div>
+
+        {/* Mesaj informativ când nu există tranzacții */}
+        {hasNoTransactions && (
+          <div className="bg-white shadow rounded-lg p-6 text-center text-gray-500">
+            Nu ai încă tranzacții. Valorile de 0.00 RON sunt normale — vei adăuga tranzacții în lecțiile următoare.
+          </div>
+        )}
       </div>
     </div>
   );
