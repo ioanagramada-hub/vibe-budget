@@ -30,6 +30,7 @@ export async function GET(request: NextRequest) {
         bankName: schema.banks.name,
         bankColor: schema.banks.color,
         categoryName: schema.categories.name,
+        categoryIcon: schema.categories.icon,
       })
       .from(schema.transactions)
       .leftJoin(schema.banks, eq(schema.transactions.bankId, schema.banks.id))

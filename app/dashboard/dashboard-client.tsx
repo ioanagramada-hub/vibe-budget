@@ -146,7 +146,7 @@ export default function DashboardClient() {
         </div>
 
         {/* Carduri navigație */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <Link href="/dashboard/banks" className="bg-white shadow rounded-lg p-6 hover:shadow-md transition-shadow">
             <div className="text-3xl mb-3">🏦</div>
             <h3 className="font-bold text-gray-900 mb-1">Bănci</h3>
@@ -163,6 +163,18 @@ export default function DashboardClient() {
             <div className="text-3xl mb-3">💱</div>
             <h3 className="font-bold text-gray-900 mb-1">Valute</h3>
             <p className="text-sm text-gray-500">Administrează valutele</p>
+          </Link>
+
+          <Link href="/dashboard/transactions" className="bg-white shadow rounded-lg p-6 hover:shadow-md transition-shadow">
+            <div className="text-3xl mb-3">📋</div>
+            <h3 className="font-bold text-gray-900 mb-1">Tranzacții</h3>
+            <p className="text-sm text-gray-500">Istoricul tranzacțiilor tale</p>
+          </Link>
+
+          <Link href="/dashboard/upload" className="bg-white shadow rounded-lg p-6 hover:shadow-md transition-shadow">
+            <div className="text-3xl mb-3">📤</div>
+            <h3 className="font-bold text-gray-900 mb-1">Upload</h3>
+            <p className="text-sm text-gray-500">Importă extras bancar CSV / Excel</p>
           </Link>
         </div>
 
